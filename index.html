@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>0racleX Blog — Writeups & Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #10101a;
+      --border: #1e1e2e;
+      --accent: #00ff9d;
+      --accent2: #ff006e;
+      --accent3: #7c3aed;
+      --text: #c9d1d9;
+      --text-dim: #484f58;
+      --text-bright: #f0f6fc;
+      --glow: 0 0 20px rgba(0, 255, 157, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,157,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,157,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Scanline effect */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.05) 2px,
+        rgba(0,0,0,0.05) 4px
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      position: relative;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      background: rgba(10,10,15,0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--text-bright);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo .bracket { color: var(--accent); }
+
+    nav { display: flex; gap: 1.5rem; align-items: center; }
+
+    nav a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav a:hover { color: var(--accent); }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      padding: 5rem 2rem 4rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(0,255,157,0.2);
+      padding: 0.3rem 0.8rem;
+      border-radius: 2px;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--text-bright);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 .highlight {
+      color: var(--accent);
+      text-shadow: 0 0 40px rgba(0,255,157,0.4);
+    }
+
+    .hero p {
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--text-dim);
+      max-width: 500px;
+    }
+
+    /* Terminal prompt animation */
+    .terminal-line {
+      display: inline;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 1.1em;
+      background: var(--accent);
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* ─── STATS BAR ─── */
+    .stats {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto 4rem;
+      padding: 0 2rem;
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+    }
+
+    .stats-divider {
+      width: 1px;
+      background: var(--border);
+      align-self: stretch;
+    }
+
+    /* ─── SECTION ─── */
+    .section {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto 5rem;
+      padding: 0 2rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      color: var(--text-dim);
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── POST CARDS ─── */
+    .posts-grid {
+      display: grid;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .post-card {
+      background: var(--surface);
+      padding: 1.5rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: start;
+      transition: background 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .post-card:hover {
+      background: #141420;
+    }
+
+    .post-card:hover .post-title { color: var(--accent); }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border-radius: 2px;
+      font-weight: 600;
+    }
+
+    .tag-ctf    { background: rgba(0,255,157,0.1); color: var(--accent); border: 1px solid rgba(0,255,157,0.2); }
+    .tag-web    { background: rgba(255,0,110,0.1); color: var(--accent2); border: 1px solid rgba(255,0,110,0.2); }
+    .tag-pwn    { background: rgba(124,58,237,0.1); color: #a78bfa; border: 1px solid rgba(124,58,237,0.2); }
+    .tag-rev    { background: rgba(245,158,11,0.1); color: #fbbf24; border: 1px solid rgba(245,158,11,0.2); }
+    .tag-misc   { background: rgba(99,102,241,0.1); color: #818cf8; border: 1px solid rgba(99,102,241,0.2); }
+    .tag-crypto { background: rgba(20,184,166,0.1); color: #2dd4bf; border: 1px solid rgba(20,184,166,0.2); }
+
+    .post-date {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+    }
+
+    .post-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      transition: color 0.2s;
+      margin-bottom: 0.4rem;
+      line-height: 1.3;
+    }
+
+    .post-desc {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    .post-arrow {
+      color: var(--text-dim);
+      font-size: 1.2rem;
+      transition: transform 0.2s, color 0.2s;
+      align-self: center;
+    }
+
+    .post-card:hover .post-arrow {
+      transform: translateX(4px);
+      color: var(--accent);
+    }
+
+    /* ─── FEATURED POST ─── */
+    .post-featured {
+      border: 1px solid rgba(0,255,157,0.15);
+      background: linear-gradient(135deg, rgba(0,255,157,0.03), transparent);
+      margin-bottom: 1px;
+    }
+
+    .post-featured::before {
+      content: 'FEATURED';
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      opacity: 0.6;
+    }
+
+    .post-featured { position: relative; }
+
+    /* ─── ABOUT SECTION ─── */
+    .about-box {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .avatar {
+      width: 72px; height: 72px;
+      border: 2px solid var(--accent);
+      border-radius: 4px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: var(--glow);
+      flex-shrink: 0;
+    }
+
+    .about-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-bright);
+      margin-bottom: 0.3rem;
+    }
+
+    .about-handle {
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+    }
+
+    .about-bio {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .social-links { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    .social-link {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.7rem;
+      transition: all 0.2s;
+    }
+
+    .social-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: var(--glow);
+    }
+
+    /* ─── WRITEUP TEMPLATE INFO ─── */
+    .info-box {
+      border: 1px solid rgba(0,255,157,0.2);
+      background: rgba(0,255,157,0.03);
+      padding: 1.5rem 2rem;
+      font-size: 0.75rem;
+      line-height: 1.8;
+      color: var(--text-dim);
+    }
+
+    .info-box .info-title {
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+    }
+
+    .info-box code {
+      background: rgba(0,255,157,0.08);
+      color: var(--accent);
+      padding: 0.1rem 0.4rem;
+      border-radius: 2px;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    footer span { color: var(--accent2); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 600px) {
+      .about-box { grid-template-columns: 1fr; }
+      .stats { gap: 1.5rem; }
+      .stats-divider { display: none; }
+      .post-card { grid-template-columns: 1fr; }
+      .post-arrow { display: none; }
+      nav { gap: 1rem; }
+    }
+
+    /* ─── ENTRANCE ANIMATIONS ─── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    .fade-in:nth-child(1) { animation-delay: 0.1s; }
+    .fade-in:nth-child(2) { animation-delay: 0.2s; }
+    .fade-in:nth-child(3) { animation-delay: 0.3s; }
+    .fade-in:nth-child(4) { animation-delay: 0.4s; }
+    .fade-in:nth-child(5) { animation-delay: 0.5s; }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a href="#" class="logo">
+    <span class="bracket">[</span>0racleXBlog<span class="bracket">]</span>
+  </a>
+  <nav>
+    <a href="#posts">Posts</a>
+    <a href="#about">About</a>
+    <a href="https://github.com/0racleX" target="_blank">GitHub</a>
+    <div class="status-dot" title="Online"></div>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">
+    <span>▶</span> Security Research &amp; CTF Writeups
+  </div>
+  <h1>
+    Hacking Things.<br>
+    <span class="highlight">Writeups.</span><br>
+    Notes.
+  </h1>
+  <p>
+    <span class="terminal-line">~/blog$ cat about.txt</span><span class="cursor"></span><br><br>
+    Documenting CTFs, vulnerabilities and interesting things in the world of cybersecurity.
+  </p>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat fade-in">
+    <span class="stat-value">REDACTED</span>
+    <span class="stat-label">Writeups</span>
+  </div>
+  <div class="stats-divider"></div>
+  <div class="stat fade-in">
+    <span class="stat-value">REDACTED</span>
+    <span class="stat-label">CTFs</span>
+  </div>
+  <div class="stats-divider"></div>
+  <div class="stat fade-in">
+    <span class="stat-value">Not Available</span>
+    <span class="stat-label">CVEs</span>
+  </div>
+  <div class="stats-divider"></div>
+  <div class="stat fade-in">
+    <span class="stat-value">∞</span>
+    <span class="stat-label">caffeine</span>
+  </div>
+</div>
+
+<!-- POSTS -->
+<section class="section" id="posts">
+  <div class="section-header">
+    <span class="section-title">// POSTS -> SOON</span>
+    <div class="section-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="section-header">
+    <span class="section-title">// whoami</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="about-box">
+    <div class="avatar">👾</div>
+    <div>
+      <div class="about-name">Dylan a.k.a. 0racleX</div>
+      <div class="about-handle">@0raclex</div>
+      <p class="about-bio">
+       Student, hacker wannabe. I enjoy solving CTF challenges and writing about my findings. This blog is a space to share writeups, notes and random thoughts on infosec.
+      </p>
+      <div class="social-links">
+        <a class="social-link" href="https://github.com/0racleX" target="_blank">↗ GitHub</a>
+        <a class="social-link" href="https://x.com/X0racle74109" target="_blank">↗ Twitter</a>
+        <a class="social-link" href="https://ctftime.org/user/250943" target="_blank">↗ CTFtime</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+<footer>
+  built with <span>♥</span> &amp; too much coffee — <a href="https://github.com/0racleX" style="color:inherit">@0raclex</a>
+</footer>
+
+</body>
+</html>
